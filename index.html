@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student-Teacher Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #858796;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+            --light-color: #f8f9fc;
+            --dark-color: #5a5c69;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fc;
+            color: var(--dark-color);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: white;
+            transition: all 0.3s;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-menu-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-menu-item.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+
+        .sidebar-menu-item i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 2rem;
+            width: calc(100% - 250px);
+        }
+
+        .topbar {
+            background-color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: white;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .card-body {
+            padding: 1.25rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--dark-color);
+            background-color: white;
+            border: 1px solid #d1d3e2;
+            border-radius: 0.35rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-control:focus {
+            color: var(--dark-color);
+            background-color: white;
+            border-color: #bac8f3;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+
+        .btn {
+            display: inline-block;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            user-select: none;
+            border: 1px solid transparent;
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-radius: 0.35rem;
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            color: white;
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #2e59d9;
+            border-color: #2653d4;
+        }
+
+        .btn-success {
+            color: white;
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .btn-success:hover {
+            background-color: #17a673;
+            border-color: #169b6b;
+        }
+
+        .btn-danger {
+            color: white;
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background-color: #d02a1a;
+            border-color: #c52314;
+        }
+
+        /* Table Styles */
+        .table {
+            width: 100%;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            vertical-align: top;
+            border-top: 1px solid #e3e6f0;
+        }
+
+        .table thead th {
+            vertical-align: bottom;
+            border-bottom: 2px solid #e3e6f0;
+            background-color: #f8f9fc;
+            font-weight: 700;
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Login/Register Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #224abe 100%);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .auth-header {
+            padding: 2rem;
+            text-align: center;
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .auth-body {
+            padding: 2rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e3e6f0;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--secondary-color);
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* File Upload Styles */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 0.75rem 1.25rem;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0.35rem;
+            text-align: center;
+            font-weight: 700;
+            transition: background-color 0.15s ease-in-out;
+        }
+
+        .file-upload:hover .file-upload-label {
+            background-color: #2e59d9;
+        }
+
+        .file-list {
+            margin-top: 1rem;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid #e3e6f0;
+            border-radius: 0.35rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-item-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-item-info i {
+            margin-right: 0.75rem;
+            color: var(--primary-color);
+        }
+
+        /* Alert Styles */
+        .alert {
+            position: relative;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 0.35rem;
+        }
+
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .alert-danger {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .alert-info {
+            color: #0c5460;
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .container {
+                flex-direction: column;
+            }
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Register Container -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2><i class="fas fa-graduation-cap"></i> Student-Teacher Portal</h2>
+            </div>
+            <div class="auth-body">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="loginTab">Login</div>
+                    <div class="auth-tab" id="registerTab">Register</div>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label class="form-label" for="loginEmail">Email</label>
+                        <input type="email" class="form-control" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="userType">Login as</label>
+                        <select class="form-control" id="userType">
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                        </select>
+                    </div>
+                    <div id="loginAlert"></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                </form>
+
+                <!-- Registration Form -->
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label" for="registerName">Full Name</label>
+                        <input type="text" class="form-control" id="registerName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="registerEmail">Email</label>
+                        <input type="email" class="form-control" id="registerEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="registerMobile">Mobile Number</label>
+                        <input type="tel" class="form-control" id="registerMobile" placeholder="Enter your mobile number" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="registerPassword">Password</label>
+                        <input type="password" class="form-control" id="registerPassword" placeholder="Enter your password" required>
+                    </div>
+                    <div id="registerAlert"></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div id="appContainer" class="container hidden">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-graduation-cap"></i> EduPortal</h3>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-menu-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="sidebar-menu-item" data-section="files">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Files</span>
+                </div>
+                <div class="sidebar-menu-item" data-section="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </div>
+                <div class="sidebar-menu-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="user-info">
+                    <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="User Avatar">
+                    <div>
+                        <div id="userName">User Name</div>
+                        <div id="userRole">Role</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="content-section active">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar"></i> Overview
+                    </div>
+                    <div class="card-body">
+                        <div id="dashboardContent">
+                            <!-- Dashboard content will be dynamically generated based on user role -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Section -->
+            <div id="files" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-file-pdf"></i> File Management
+                    </div>
+                    <div class="card-body">
+                        <div id="filesContent">
+                            <!-- File management content will be dynamically generated based on user role -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div id="profile" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user"></i> Profile Information
+                    </div>
+                    <div class="card-body">
+                        <div id="profileContent">
+                            <!-- Profile content will be dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const app = {
+            currentUser: null,
+            users: [],
+            files: [],
+            teachers: [
+                {
+                    id: 'teacher1',
+                    name: 'John Smith',
+                    email: 'teacher@eduportal.com',
+                    password: 'teacher123',
+                    role: 'teacher'
+                }
+            ]
+        };
+
+        // DOM Elements
+        const authContainer = document.getElementById('authContainer');
+        const appContainer = document.getElementById('appContainer');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginAlert = document.getElementById('loginAlert');
+        const registerAlert = document.getElementById('registerAlert');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const sidebarMenuItems = document.querySelectorAll('.sidebar-menu-item[data-section]');
+        const contentSections = document.querySelectorAll('.content-section');
+        const pageTitle = document.getElementById('pageTitle');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const dashboardContent = document.getElementById('dashboardContent');
+        const filesContent = document.getElementById('filesContent');
+        const profileContent = document.getElementById('profileContent');
+
+        // Initialize App
+        function init() {
+            // Load data from localStorage
+            loadData();
+            
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                app.currentUser = JSON.parse(savedUser);
+                showApp();
+            }
+            
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const savedUsers = localStorage.getItem('users');
+            if (savedUsers) {
+                app.users = JSON.parse(savedUsers);
+            }
+            
+            const savedFiles = localStorage.getItem('files');
+            if (savedFiles) {
+                app.files = JSON.parse(savedFiles);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('users', JSON.stringify(app.users));
+            localStorage.setItem('files', JSON.stringify(app.files));
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Auth tabs
+            loginTab.addEventListener('click', () => {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+            });
+            
+            registerTab.addEventListener('click', () => {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.classList.add('active');
+                loginForm.classList.remove('active');
+            });
+            
+            // Forms
+            loginForm.addEventListener('submit', handleLogin);
+            registerForm.addEventListener('submit', handleRegister);
+            
+            // Logout
+            logoutBtn.addEventListener('click', handleLogout);
+            
+            // Sidebar navigation
+            sidebarMenuItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const section = item.getAttribute('data-section');
+                    if (section) {
+                        showSection(section);
+                    }
+                });
+            });
+        }
+
+        // Handle Login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const userType = document.getElementById('userType').value;
+            
+            // Check if user exists
+            let user = null;
+            
+            if (userType === 'teacher') {
+                user = app.teachers.find(t => t.email === email && t.password === password);
+            } else {
+                user = app.users.find(u => u.email === email && u.password === password && u.role === 'student');
+            }
+            
+            if (user) {
+                app.currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showAlert(loginAlert, 'Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    showApp();
+                }, 1000);
+            } else {
+                showAlert(loginAlert, 'Invalid email or password', 'danger');
+            }
+        }
+
+        // Handle Registration
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const mobile = document.getElementById('registerMobile').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            // Check if user already exists
+            const existingUser = app.users.find(u => u.email === email);
+            if (existingUser) {
+                showAlert(registerAlert, 'User with this email already exists', 'danger');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: 'user' + Date.now(),
+                name,
+                email,
+                mobile,
+                password,
+                role: 'student'
+            };
+            
+            app.users.push(newUser);
+            saveData();
+            
+            showAlert(registerAlert, 'Registration successful! You can now login.', 'success');
+            registerForm.reset();
+            
+            // Switch to login tab
+            setTimeout(() => {
+                loginTab.click();
+            }, 1500);
+        }
+
+        // Handle Logout
+        function handleLogout() {
+            app.currentUser = null;
+            localStorage.removeItem('currentUser');
+            showAuth();
+        }
+
+        // Show Authentication View
+        function showAuth() {
+            authContainer.classList.remove('hidden');
+            appContainer.classList.add('hidden');
+        }
+
+        // Show Application View
+        function showApp() {
+            authContainer.classList.add('hidden');
+            appContainer.classList.remove('hidden');
+            
+            // Update user info
+            userName.textContent = app.currentUser.name;
+            userRole.textContent = app.currentUser.role.charAt(0).toUpperCase() + app.currentUser.role.slice(1);
+            
+            // Load dashboard based on user role
+            loadDashboard();
+            
+            // Load files based on user role
+            loadFiles();
+            
+            // Load profile
+            loadProfile();
+        }
+
+        // Show Section
+        function showSection(sectionName) {
+            // Update sidebar
+            sidebarMenuItems.forEach(item => {
+                if (item.getAttribute('data-section') === sectionName) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // Update content
+            contentSections.forEach(section => {
+                if (section.id === sectionName) {
+                    section.classList.add('active');
+                    pageTitle.textContent = sectionName.charAt(0).toUpperCase() + sectionName.slice(1);
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+        }
+
+        // Load Dashboard
+        function loadDashboard() {
+            if (app.currentUser.role === 'student') {
+                // Student Dashboard
+                const studentFiles = app.files.filter(file => file.studentId === app.currentUser.id);
+                
+                dashboardContent.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card text-white bg-primary mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Uploaded Files</h5>
+                                    <p class="card-text display-4">${studentFiles.length}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-success mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Reviewed Files</h5>
+                                    <p class="card-text display-4">${studentFiles.filter(f => f.status === 'reviewed').length}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-warning mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Pending Files</h5>
+                                    <p class="card-text display-4">${studentFiles.filter(f => f.status === 'pending').length}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="fas fa-file-alt"></i> Recent Files
+                        </div>
+                        <div class="card-body">
+                            ${studentFiles.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>File Name</th>
+                                                <th>Upload Date</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${studentFiles.slice(0, 5).map(file => `
+                                                <tr>
+                                                    <td>${file.name}</td>
+                                                    <td>${new Date(file.uploadDate).toLocaleDateString()}</td>
+                                                    <td><span class="badge ${file.status === 'pending' ? 'bg-warning' : 'bg-success'}">${file.status}</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-primary" onclick="viewFile('${file.id}')">
+                                                            <i class="fas fa-eye"></i> View
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-center">No files uploaded yet.</p>'}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Teacher Dashboard
+                const pendingFiles = app.files.filter(file => file.status === 'pending');
+                const reviewedFiles = app.files.filter(file => file.status === 'reviewed');
+                
+                dashboardContent.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card text-white bg-primary mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Students</h5>
+                                    <p class="card-text display-4">${app.users.length}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-warning mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Pending Files</h5>
+                                    <p class="card-text display-4">${pendingFiles.length}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-success mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Reviewed Files</h5>
+                                    <p class="card-text display-4">${reviewedFiles.length}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="fas fa-file-alt"></i> Pending Files
+                        </div>
+                        <div class="card-body">
+                            ${pendingFiles.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Mobile</th>
+                                                <th>File Name</th>
+                                                <th>Upload Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${pendingFiles.map(file => {
+                                                const student = app.users.find(u => u.id === file.studentId);
+                                                return `
+                                                    <tr>
+                                                        <td>${student ? student.name : 'Unknown'}</td>
+                                                        <td>${student ? student.mobile : 'Unknown'}</td>
+                                                        <td>${file.name}</td>
+                                                        <td>${new Date(file.uploadDate).toLocaleDateString()}</td>
+                                                        <td>
+                                                            <button class="btn btn-sm btn-primary" onclick="downloadFile('${file.id}')">
+                                                                <i class="fas fa-download"></i> Download
+                                                            </button>
+                                                            <button class="btn btn-sm btn-success" onclick="reviewFile('${file.id}')">
+                                                                <i class="fas fa-check"></i> Mark Reviewed
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                `;
+                                            }).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-center">No pending files.</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Files
+        function loadFiles() {
+            if (app.currentUser.role === 'student') {
+                // Student Files
+                const studentFiles = app.files.filter(file => file.studentId === app.currentUser.id);
+                
+                filesContent.innerHTML = `
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-upload"></i> Upload New File
+                        </div>
+                        <div class="card-body">
+                            <div class="file-upload">
+                                <input type="file" id="fileInput" accept=".pdf" onchange="handleFileUpload(event)">
+                                <label for="fileInput" class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i> Choose PDF File
+                                </label>
+                            </div>
+                            <div id="uploadStatus"></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-file-pdf"></i> My Files
+                        </div>
+                        <div class="card-body">
+                            ${studentFiles.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>File Name</th>
+                                                <th>Upload Date</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${studentFiles.map(file => `
+                                                <tr>
+                                                    <td>${file.name}</td>
+                                                    <td>${new Date(file.uploadDate).toLocaleDateString()}</td>
+                                                    <td><span class="badge ${file.status === 'pending' ? 'bg-warning' : 'bg-success'}">${file.status}</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-primary" onclick="viewFile('${file.id}')">
+                                                            <i class="fas fa-eye"></i> View
+                                                        </button>
+                                                        <button class="btn btn-sm btn-danger" onclick="deleteFile('${file.id}')">
+                                                            <i class="fas fa-trash"></i> Delete
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-center">No files uploaded yet.</p>'}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Teacher Files
+                const pendingFiles = app.files.filter(file => file.status === 'pending');
+                const reviewedFiles = app.files.filter(file => file.status === 'reviewed');
+                
+                filesContent.innerHTML = `
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-upload"></i> Upload Reviewed File
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label" for="studentSelect">Select Student</label>
+                                <select class="form-control" id="studentSelect">
+                                    <option value="">-- Select Student --</option>
+                                    ${app.users.map(user => `
+                                        <option value="${user.id}">${user.name} (${user.mobile})</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                            <div class="file-upload">
+                                <input type="file" id="reviewedFileInput" accept=".pdf" onchange="handleReviewedFileUpload(event)">
+                                <label for="reviewedFileInput" class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i> Choose PDF File
+                                </label>
+                            </div>
+                            <div id="reviewedUploadStatus"></div>
+                        </div>
+                    </div>
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-hourglass-half"></i> Pending Files
+                        </div>
+                        <div class="card-body">
+                            ${pendingFiles.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Mobile</th>
+                                                <th>File Name</th>
+                                                <th>Upload Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${pendingFiles.map(file => {
+                                                const student = app.users.find(u => u.id === file.studentId);
+                                                return `
+                                                    <tr>
+                                                        <td>${student ? student.name : 'Unknown'}</td>
+                                                        <td>${student ? student.mobile : 'Unknown'}</td>
+                                                        <td>${file.name}</td>
+                                                        <td>${new Date(file.uploadDate).toLocaleDateString()}</td>
+                                                        <td>
+                                                            <button class="btn btn-sm btn-primary" onclick="downloadFile('${file.id}')">
+                                                                <i class="fas fa-download"></i> Download
+                                                            </button>
+                                                            <button class="btn btn-sm btn-success" onclick="reviewFile('${file.id}')">
+                                                                <i class="fas fa-check"></i> Mark Reviewed
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                `;
+                                            }).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-center">No pending files.</p>'}
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-check-circle"></i> Reviewed Files
+                        </div>
+                        <div class="card-body">
+                            ${reviewedFiles.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Mobile</th>
+                                                <th>File Name</th>
+                                                <th>Review Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${reviewedFiles.map(file => {
+                                                const student = app.users.find(u => u.id === file.studentId);
+                                                return `
+                                                    <tr>
+                                                        <td>${student ? student.name : 'Unknown'}</td>
+                                                        <td>${student ? student.mobile : 'Unknown'}</td>
+                                                        <td>${file.name}</td>
+                                                        <td>${new Date(file.reviewDate || file.uploadDate).toLocaleDateString()}</td>
+                                                        <td>
+                                                            <button class="btn btn-sm btn-primary" onclick="downloadFile('${file.id}')">
+                                                                <i class="fas fa-download"></i> Download
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                `;
+                                            }).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-center">No reviewed files yet.</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Profile
+        function loadProfile() {
+            profileContent.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center mb-4">
+                            <img src="https://picsum.photos/seed/${app.currentUser.id}/150/150.jpg" alt="Profile Picture" class="rounded-circle mb-3" style="width: 150px; height: 150px;">
+                            <h4>${app.currentUser.name}</h4>
+                            <p class="text-muted">${app.currentUser.role.charAt(0).toUpperCase() + app.currentUser.role.slice(1)}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-user-edit"></i> Profile Information
+                            </div>
+                            <div class="card-body">
+                                <form id="profileForm">
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileName">Full Name</label>
+                                        <input type="text" class="form-control" id="profileName" value="${app.currentUser.name}" ${app.currentUser.role === 'teacher' ? 'readonly' : ''}>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileEmail">Email</label>
+                                        <input type="email" class="form-control" id="profileEmail" value="${app.currentUser.email}" readonly>
+                                    </div>
+                                    ${app.currentUser.role === 'student' ? `
+                                        <div class="form-group">
+                                            <label class="form-label" for="profileMobile">Mobile Number</label>
+                                            <input type="tel" class="form-control" id="profileMobile" value="${app.currentUser.mobile}">
+                                        </div>
+                                    ` : ''}
+                                    <div class="form-group">
+                                        <label class="form-label" for="profilePassword">Change Password</label>
+                                        <input type="password" class="form-control" id="profilePassword" placeholder="Enter new password">
+                                    </div>
+                                    <div id="profileAlert"></div>
+                                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Setup profile form submission
+            document.getElementById('profileForm').addEventListener('submit', handleProfileUpdate);
+        }
+
+        // Handle Profile Update
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+            
+            const profileAlert = document.getElementById('profileAlert');
+            const name = document.getElementById('profileName').value;
+            const mobile = document.getElementById('profileMobile') ? document.getElementById('profileMobile').value : null;
+            const password = document.getElementById('profilePassword').value;
+            
+            // Update current user
+            app.currentUser.name = name;
+            if (mobile) app.currentUser.mobile = mobile;
+            if (password) app.currentUser.password = password;
+            
+            // Update in users array
+            if (app.currentUser.role === 'student') {
+                const userIndex = app.users.findIndex(u => u.id === app.currentUser.id);
+                if (userIndex !== -1) {
+                    app.users[userIndex] = { ...app.currentUser };
+                }
+            } else {
+                const teacherIndex = app.teachers.findIndex(t => t.id === app.currentUser.id);
+                if (teacherIndex !== -1) {
+                    app.teachers[teacherIndex] = { ...app.currentUser };
+                }
+            }
+            
+            // Save to localStorage
+            saveData();
+            localStorage.setItem('currentUser', JSON.stringify(app.currentUser));
+            
+            // Update UI
+            userName.textContent = app.currentUser.name;
+            showAlert(profileAlert, 'Profile updated successfully!', 'success');
+            
+            // Clear password field
+            document.getElementById('profilePassword').value = '';
+        }
+
+        // Handle File Upload (Student)
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.type !== 'application/pdf') {
+                showAlert(document.getElementById('uploadStatus'), 'Please upload a PDF file only.', 'danger');
+                return;
+            }
+            
+            // Simulate file upload
+            const newFile = {
+                id: 'file' + Date.now(),
+                name: file.name,
+                studentId: app.currentUser.id,
+                uploadDate: new Date().toISOString(),
+                status: 'pending',
+                url: URL.createObjectURL(file) // In a real app, this would be a server URL
+            };
+            
+            app.files.push(newFile);
+            saveData();
+            
+            showAlert(document.getElementById('uploadStatus'), 'File uploaded successfully!', 'success');
+            
+            // Refresh files section
+            loadFiles();
+            loadDashboard();
+            
+            // Reset file input
+            event.target.value = '';
+        }
+
+        // Handle Reviewed File Upload (Teacher)
+        function handleReviewedFileUpload(event) {
+            const file = event.target.files[0];
+            const studentSelect = document.getElementById('studentSelect');
+            const studentId = studentSelect.value;
+            
+            if (!file) return;
+            
+            if (file.type !== 'application/pdf') {
+                showAlert(document.getElementById('reviewedUploadStatus'), 'Please upload a PDF file only.', 'danger');
+                return;
+            }
+            
+            if (!studentId) {
+                showAlert(document.getElementById('reviewedUploadStatus'), 'Please select a student.', 'danger');
+                return;
+            }
+            
+            // Simulate file upload
+            const newFile = {
+                id: 'file' + Date.now(),
+                name: file.name,
+                studentId: studentId,
+                teacherId: app.currentUser.id,
+                uploadDate: new Date().toISOString(),
+                reviewDate: new Date().toISOString(),
+                status: 'reviewed',
+                url: URL.createObjectURL(file) // In a real app, this would be a server URL
+            };
+            
+            app.files.push(newFile);
+            saveData();
+            
+            showAlert(document.getElementById('reviewedUploadStatus'), 'File uploaded successfully!', 'success');
+            
+            // Refresh files section
+            loadFiles();
+            loadDashboard();
+            
+            // Reset file input and student select
+            event.target.value = '';
+            studentSelect.value = '';
+        }
+
+        // View File
+        function viewFile(fileId) {
+            const file = app.files.find(f => f.id === fileId);
+            if (file) {
+                window.open(file.url, '_blank');
+            }
+        }
+
+        // Download File
+        function downloadFile(fileId) {
+            const file = app.files.find(f => f.id === fileId);
+            if (file) {
+                // Create a temporary link to trigger download
+                const link = document.createElement('a');
+                link.href = file.url;
+                link.download = file.name;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Review File
+        function reviewFile(fileId) {
+            const fileIndex = app.files.findIndex(f => f.id === fileId);
+            if (fileIndex !== -1) {
+                app.files[fileIndex].status = 'reviewed';
+                app.files[fileIndex].reviewDate = new Date().toISOString();
+                saveData();
+                
+                // Refresh UI
+                loadFiles();
+                loadDashboard();
+            }
+        }
+
+        // Delete File
+        function deleteFile(fileId) {
+            if (confirm('Are you sure you want to delete this file?')) {
+                const fileIndex = app.files.findIndex(f => f.id === fileId);
+                if (fileIndex !== -1) {
+                    app.files.splice(fileIndex, 1);
+                    saveData();
+                    
+                    // Refresh UI
+                    loadFiles();
+                    loadDashboard();
+                }
+            }
+        }
+
+        // Show Alert
+        function showAlert(container, message, type) {
+            container.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            `;
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // Initialize the application
+        init();
+    </script>
+</body>
+</html>
